@@ -9,8 +9,8 @@ function getClientIp(req) {
 }
 
 async function redisCmd(command) {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
   if (!url || !token) return null;
 
   const res = await fetch(url, {
@@ -36,7 +36,10 @@ module.exports = async (req, res) => {
     const ipHash = crypto.createHash('sha256').update(ip).digest('hex').slice(0, 24);
     const now = String(Date.now());
 
-    const hasRedis = Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+    const hasRedis = Boolean(
+      (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL) &&
+      (process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN)
+    );
     if (hasRedis) {
       await redisCmd(['SET', `mtc_ip:${ipHash}`, now, 'EX', 600]);
       return res.status(200).json({ ok: true, mode: 'redis' });
