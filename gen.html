@@ -3,193 +3,106 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MTC Protect</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <title>MTC Link Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
     <style>
-        html, body { margin: 0 !important; padding: 0 !important; overflow: hidden !important; background: #030614 !important; }
-        #mtc-fullscreen-wrapper {
-            position: fixed !important; top: 0 !important; left: 0 !important;
-            width: 100vw !important; height: 100vh !important; z-index: 999999999 !important; 
-            background-color: #030614 !important;
-            background-image: radial-gradient(circle at 50% 0%, #111a3a 0%, #030614 70%) !important;
-            display: flex !important; justify-content: center !important; align-items: center !important;
-            font-family: 'Inter', sans-serif !important; overflow-y: auto !important;
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh; background: #07080a; color: #f3f4f6;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            display: flex; justify-content: center; align-items: center; padding: 18px;
         }
-        .mtc-box { width: 94%; max-width: 500px; background: rgba(10, 15, 30, 0.7); border: 1px solid rgba(0, 210, 255, 0.15); border-radius: 16px; padding: 25px 20px; box-shadow: 0 15px 50px rgba(0,0,0,0.6), inset 0 0 20px rgba(142, 45, 226, 0.1); backdrop-filter: blur(15px); color: #fff; box-sizing: border-box; max-height: 95vh; overflow-y: auto; position: relative; }
-        .top-bar { display: flex; justify-content: space-between; font-size: 9px; font-weight: 800; letter-spacing: 1px; color: #00d2ff; margin-bottom: 20px; text-transform: uppercase; align-items: center; }
-        .top-bar-left { display: flex; align-items: center; gap: 6px; }
-        .top-bar .center { background: linear-gradient(90deg, #b3c2ff, #8e2de2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .dot { height: 6px; width: 6px; background-color: #00ff88; border-radius: 50%; display: inline-block; margin-left: 5px; box-shadow: 0 0 10px #00ff88; }
-
-        .icon-container { text-align: center; margin-bottom: 15px; position: relative; }
-        .shield-bg { display: inline-flex; justify-content: center; align-items: center; width: 100px; height: 100px; border-radius: 50%; background: radial-gradient(circle, rgba(0, 210, 255, 0.1) 0%, transparent 70%); position: relative; }
-        .shield-ring { position: absolute; width: 100px; height: 100px; border: 2px solid rgba(0, 210, 255, 0.3); border-radius: 50%; border-top-color: #00d2ff; animation: spin 4s linear infinite; }
-        .shield-icon-new { color: #00d2ff; filter: drop-shadow(0 0 15px #00d2ff); animation: pulse 2s infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
-
-        .title-area { text-align: center; margin-bottom: 25px; }
-        .title-area h1 { margin: 0; font-size: 24px; font-weight: 900; letter-spacing: 0.5px; background: linear-gradient(to right, #ffffff 0%, #b3c2ff 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1; }
-        .gradient-text { background: linear-gradient(90deg, #00f2fe 0%, #4facfe 50%, #8e2de2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 26px; margin-top: 4px; text-transform: uppercase; font-weight: 900; line-height: 1.1; filter: drop-shadow(0 0 8px rgba(0, 210, 255, 0.3)); }
-        .subtitle { color: #ff0000 !important; font-size: 12px; margin-top: 8px; font-weight: 600; letter-spacing: 0.5px; }
-        .features-grid { display: flex; flex-direction: row; gap: 8px; margin-bottom: 20px; justify-content: space-between; }
-        .feature-box { flex: 1; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; padding: 10px 5px; display: flex; flex-direction: column; align-items: center; gap: 5px; transition: 0.3s; text-align: center; }
-        .feature-icon { font-size: 18px; margin-bottom: 2px; }
-        .feature-text { display: flex; flex-direction: column; align-items: center; }
-        .feature-title { font-size: 9px; font-weight: 800; color: #fff; letter-spacing: 0.5px; }
-        .feature-sub { font-size: 8px; color: #8892b0; margin-top: 2px; }
-        .verify-section { border: 1px solid rgba(142, 45, 226, 0.4); border-radius: 12px; padding: 15px; text-align: center; background: rgba(142, 45, 226, 0.08); margin-bottom: 15px; box-shadow: inset 0 0 20px rgba(142, 45, 226, 0.05); }
-        .verify-title { font-size: 13px; font-weight: 800; margin-bottom: 5px; color: #fff; letter-spacing: 0.5px; }
-        .verify-sub { font-size: 11px; color: #b3c2ff; margin-bottom: 15px; }
-        .fake-captcha-box { display: flex; justify-content: space-between; align-items: center; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(0, 210, 255, 0.3); border-radius: 8px; padding: 10px 15px; width: 90%; max-width: 280px; margin: 0 auto; cursor: pointer; transition: 0.3s; }
-        .fake-captcha-box:hover { border-color: #00d2ff; box-shadow: 0 0 15px rgba(0, 210, 255, 0.2); }
-        .cap-left { display: flex; align-items: center; gap: 12px; }
-        .cap-checkbox { width: 22px; height: 22px; border: 2px solid #8892b0; border-radius: 4px; transition: 0.3s; display: flex; justify-content: center; align-items: center; }
-        .cap-spinner { width: 22px; height: 22px; border: 3px solid rgba(0, 210, 255, 0.2); border-top-color: #00d2ff; border-radius: 50%; animation: spin 1s linear infinite; display: none; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .cap-tick { font-size: 20px; color: #00ff88; display: none; filter: drop-shadow(0 0 5px #00ff88); }
-        .cap-text { font-size: 12px; color: #fff; font-weight: 600; }
-        .cap-right { text-align: right; }
-        .cap-logo { font-size: 11px; color: #8e2de2; font-weight: 900; letter-spacing: 1px; }
-        .cap-terms { font-size: 8px; color: #8892b0; margin-top: 2px; }
-        .mtc-input { width: 100%; padding: 14px; background: rgba(0,0,0,0.4); border: 1px solid rgba(0, 210, 255, 0.4); color: #fff; border-radius: 8px; box-sizing: border-box; margin-bottom: 12px; outline: none; font-family: 'Inter', sans-serif; font-size: 13px; }
-        .mtc-btn { width: 100%; padding: 14px; background: linear-gradient(90deg, #00d2ff 0%, #4facfe 50%, #8e2de2 100%); border: none; color: white; font-weight: 900; cursor: pointer; border-radius: 8px; font-size: 13px; letter-spacing: 1px; transition: 0.3s; text-transform: uppercase; box-shadow: 0 5px 15px rgba(142, 45, 226, 0.3); }
-        #linkOut { margin-top: 12px; font-size: 13px; color: #00d2ff; background: rgba(0,210,255,0.05); padding: 12px; border-radius: 8px; word-break: break-all; display: none; text-align: center; border: 1px dashed rgba(0,210,255,0.4); font-weight: 600; white-space: pre-wrap; line-height: 1.6;}
-        .mtc-footer { display: flex; justify-content: space-between; align-items: center; font-size: 9px; color: #5a668a; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; margin-top: 10px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+        .box {
+            width: 100%; max-width: 480px; background: #0e1015;
+            border: 1px solid #1c2029; border-radius: 16px; padding: 22px;
+        }
+        h1 {
+            font-size: 22px; font-weight: 800; margin-bottom: 6px;
+            background: linear-gradient(90deg, #2dd4bf, #fbbf24, #f97316);
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        p { font-size: 12.5px; color: #8b949e; margin-bottom: 16px; }
+        .mode-row { display: flex; gap: 8px; margin-bottom: 12px; }
+        .mode-btn {
+            flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #1c2029;
+            background: #080a0e; color: #8b949e; font-weight: 700; font-size: 12px; cursor: pointer;
+        }
+        .mode-btn.active { border-color: #10b981; color: #10b981; background: rgba(16, 185, 129, 0.12); }
+        textarea {
+            width: 100%; height: 130px; padding: 12px; border-radius: 10px;
+            background: #080a0e; border: 1px solid #1c2029; color: #fff;
+            font-family: 'JetBrains Mono', monospace; font-size: 12px; outline: none; margin-bottom: 12px;
+        }
+        .btn {
+            width: 100%; padding: 13px; border: none; border-radius: 10px;
+            background: linear-gradient(90deg, #2dd4bf, #fbbf24, #f97316);
+            color: #06130f; font-weight: 800; font-size: 13px; cursor: pointer;
+        }
+        .btn-copy { margin-top: 10px; background: #1c2029; color: #f3f4f6; display: none; }
+        #out {
+            margin-top: 14px; padding: 12px; border-radius: 10px; display: none;
+            background: #080a0e; border: 1px dashed #10b981; color: #2dd4bf;
+            font-family: 'JetBrains Mono', monospace; font-size: 12px;
+            word-break: break-all; white-space: pre-wrap; line-height: 1.7;
+        }
     </style>
 </head>
 <body>
-<div id="mtc-fullscreen-wrapper">
-    <div class="mtc-box">
-        <div class="top-bar">
-            <div class="top-bar-left">
-                <a href="https://mtc-go.vercel.app/gen.html" style="color: #00d2ff; text-decoration: none; width: 18px; height: 18px; border: 1px solid rgba(0, 210, 255, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; background: rgba(0, 210, 255, 0.05);">
-                    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
-                </a>
-                <span>🛡️ SHIELD ACTIVE</span>
-            </div>
-            <span class="center">MTC-SHIELD PROTECTION</span>
-            <span><span id="time"></span> <span class="dot"></span></span>
-        </div>
+<div class="box">
+    <h1>[MTC] Protect Generator</h1>
+    <p>Paste one URL per line to generate Start (/s/) or Unlock (/u/) links.</p>
 
-        <div id="genUI">
-            <div class="icon-container"><div class="shield-bg"><div class="shield-icon-new">⚙️</div></div></div>
-            <div class="title-area"><h1>MTC LINK</h1><div class="gradient-text">GENERATOR</div><div class="subtitle">Advanced Anti-Bot Protection System</div></div>
-
-            <input type="text" id="inLink1" class="mtc-input" placeholder="Paste link here">
-            <input type="text" id="inLink2" class="mtc-input" placeholder="Paste link here">
-            <input type="text" id="inLink3" class="mtc-input" placeholder="Paste link here">
-
-            <button class="mtc-btn" onclick="gen()">ENCRYPT & GENERATE</button>
-            <div id="linkOut"></div>
-            <button id="copyBtn" class="mtc-btn" style="display:none; margin-top:12px; background: linear-gradient(90deg, #1f2937, #374151);" onclick="copyLink()">COPY ALL SECURE LINKS</button>
-        </div>
-        <div id="capUI" style="display:none;">
-            <div class="icon-container">
-                <div class="shield-bg">
-                    <div class="shield-ring"></div>
-                    <div class="shield-icon-new">
-                        <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                            <path d="M9 12l2 2 4-4"></path>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-            <div class="title-area"><h1>HUMAN VERIFICATION</h1><div class="gradient-text">REQUIRED</div><div class="subtitle">Advanced Anti-Bot Protection System</div></div>
-            <div class="features-grid">
-                <div class="feature-box"><div class="feature-icon">🛡️</div><div class="feature-text"><span class="feature-title">ENCRYPTED</span><span class="feature-sub">Secure Connection</span></div></div>
-                <div class="feature-box"><div class="feature-icon">🤖</div><div class="feature-text"><span class="feature-title">PREVENTION</span><span class="feature-sub">Manual Verify</span></div></div>
-                <div class="feature-box"><div class="feature-icon">⚡</div><div class="feature-text"><span class="feature-title">FAST & SAFE</span><span class="feature-sub">Instant Redirect</span></div></div>
-            </div>
-            <div class="verify-section">
-                <div class="verify-title">🔓 VERIFY YOU ARE HUMAN</div><div class="verify-sub">Please click the checkbox below to continue</div>
-                <div class="fake-captcha-box" id="verifyWidget" onclick="startVerification()">
-                    <div class="cap-left"><div class="cap-checkbox" id="c-box"></div><div class="cap-spinner" id="c-spinner"></div><div class="cap-tick" id="c-tick">✔️</div><div class="cap-text">Verify you are human</div></div>
-                    <div class="cap-right"><div class="cap-logo">MTC PROTECT</div><div class="cap-terms">Privacy - Terms</div></div>
-                </div>
-            </div>
-        </div>
-        <div class="mtc-footer">
-            <span style="color: #00d2ff;">✔️ MTC-SHIELD V2.0</span>
-            <span style="text-align: center;"><span class="dot"></span> SYSTEM ACTIVE</span>
-            <span style="text-align: right;">SECURE 🌐</span>
-        </div>
+    <div class="mode-row">
+        <button class="mode-btn active" id="btnS" onclick="setMode('s')">Start Link (/s/)</button>
+        <button class="mode-btn" id="btnU" onclick="setMode('u')">Unlock Link (/u/)</button>
     </div>
+
+    <textarea id="inLinks" placeholder="Paste shortener link (e.g. https://nowshort.com/abc12)"></textarea>
+    <button class="btn" onclick="gen()">GENERATE LINKS</button>
+    <div id="out"></div>
+    <button id="copyBtn" class="btn btn-copy" onclick="copyLinks()">COPY ALL LINKS</button>
 </div>
+
 <script>
-    const map = {
-        'A':'Z', 'Z':'A', 'B':'Y', 'Y':'B', 'C':'X', 'X':'C', 'D':'W', 'W':'D', 'E':'V', 'V':'E',
-        'F':'U', 'U':'F', 'G':'T', 'T':'G', 'H':'S', 'S':'H', 'I':'R', 'R':'I', 'J':'Q', 'Q':'J',
-        'K':'P', 'P':'K', 'L':'O', 'O':'L', 'M':'N', 'N':'M',
-        'a':'z', 'z':'a', 'b':'y', 'y':'b', 'c':'x', 'x':'c', 'd':'w', 'w':'d', 'e':'v', 'v':'e',
-        'f':'u', 'u':'f', 'g':'t', 't':'g', 'h':'s', 's':'h', 'i':'r', 'r':'i', 'j':'q', 'q':'j',
-        'k':'p', 'p':'k', 'l':'o', 'o':'l', 'm':'n', 'n':'m',
-        '0':'9', '9':'0', '1':'8', '8':'1', '2':'7', '7':'2', '3':'6', '6':'3', '4':'5', '5':'4'
-    };
-    function updateTime() { const now = new Date(); document.getElementById('time').innerText = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
-    setInterval(updateTime, 1000); updateTime();
-    
-    // सुधारित पाथ आणि क्वेरी पार्सिंग लॉजिक (404 एरर रोखण्यासाठी)
-    let fullPath = window.location.pathname + window.location.search;
-    let encId = "";
-    if (fullPath.includes('/s/')) {
-        encId = fullPath.split('/s/')[1];
-    } else {
-        encId = new URLSearchParams(window.location.search).get('v');
+    let mode = 's';
+    function setMode(m) {
+        mode = m;
+        document.getElementById('btnS').classList.toggle('active', m === 's');
+        document.getElementById('btnU').classList.toggle('active', m === 'u');
+        document.getElementById('inLinks').placeholder = m === 's'
+            ? 'Paste shortener link (e.g. https://nowshort.com/abc12)'
+            : 'Paste real destination link (e.g. https://1024terabox.com/...)';
     }
 
-    if (encId) { document.getElementById('genUI').style.display = 'none'; document.getElementById('capUI').style.display = 'block'; }
+    function encodeLink(url) {
+        const b64 = btoa(unescape(encodeURIComponent(url)))
+            .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        return 'm2_' + b64.split('').reverse().join('');
+    }
 
     function gen() {
-        let generatedLinks = [];
-        for(let i = 1; i <= 3; i++) {
-            const val = document.getElementById('inLink' + i).value.trim();
-            if (val) {
-                let targetId = val;
-                if (val.includes("nowshort.com/")) {
-                    targetId = val.split("nowshort.com/")[1].trim();
-                }
-                const enc = targetId.split('').map(c => map[c] || c).join('');
-                generatedLinks.push(window.location.origin + "/s/" + enc);
+        const lines = document.getElementById('inLinks').value.split('\n');
+        const results = [];
+        for (let line of lines) {
+            let link = line.trim();
+            if (!link) continue;
+            if (!link.startsWith('http://') && !link.startsWith('https://')) {
+                link = 'https://' + link;
             }
+            results.push(window.location.origin + '/' + mode + '/' + encodeLink(link));
         }
-        if (generatedLinks.length > 0) {
-            document.getElementById('linkOut').innerText = generatedLinks.join('\n');
-            document.getElementById('linkOut').style.display = 'block';
+        if (results.length > 0) {
+            document.getElementById('out').innerText = results.join('\n');
+            document.getElementById('out').style.display = 'block';
             document.getElementById('copyBtn').style.display = 'block';
         }
     }
 
-    function copyLink() { navigator.clipboard.writeText(document.getElementById('linkOut').innerText); const btn = document.getElementById('copyBtn'); btn.innerHTML = "LINKS COPIED! ✔️"; setTimeout(() => btn.innerHTML = "COPY ALL SECURE LINKS", 2500); }
-    let isVerifying = false;
-    function startVerification() {
-        if (isVerifying || !encId) return;
-        isVerifying = true;
-        document.getElementById('c-box').style.display = 'none'; 
-        document.getElementById('c-spinner').style.display = 'block';
-        setTimeout(() => {
-            document.getElementById('c-spinner').style.display = 'none'; 
-            document.getElementById('c-tick').style.display = 'block';
-            const originalId = encId.split('').map(c => map[c] || c).join('');
-
-            setTimeout(() => { 
-                let finalUrl;
-
-                // जर डिकोड केलेली लिंक http ने सुरू होत असेल किंवा टेलिग्रामची लिंक असेल, तर ती थेट वापरा
-                if (originalId.startsWith("http") || originalId.includes("t.me/") || originalId.includes("start=")) {
-                    if (originalId.startsWith("http")) {
-                        finalUrl = originalId;
-                    } else {
-                        finalUrl = "https://" + originalId;
-                    }
-                } else {
-                    finalUrl = "https://nowshort.com/" + originalId;
-                }
-                window.location.href = finalUrl; 
-            }, 600);
-
-        }, 1500);
+    function copyLinks() {
+        navigator.clipboard.writeText(document.getElementById('out').innerText);
+        const btn = document.getElementById('copyBtn');
+        btn.innerText = 'COPIED!';
+        setTimeout(() => btn.innerText = 'COPY ALL LINKS', 2000);
     }
 </script>
 </body>
