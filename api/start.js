@@ -35,13 +35,21 @@ module.exports = async (req, res) => {
     const ip = getClientIp(req);
     const ipHash = crypto.createHash('sha256').update(ip).digest('hex').slice(0, 24);
     const now = String(Date.now());
+    const maxWait = parseInt(process.env.MAX_WAIT_SECONDS || '240', 10);
+    const sid = crypto.randomBytes(16).toString('hex');
+
+    res.setHeader(
+      'Set-Cookie',
+      `mtc_sid=${sid}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxWait}`
+    );
 
     const hasRedis = Boolean(
       (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL) &&
       (process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN)
     );
+
     if (hasRedis) {
-      await redisCmd(['SET', `mtc_ip:${ipHash}`, now, 'EX', 600]);
+      await redisCmd(['SET', `mtc_sess:${sid}`, `${ipHash}:${now}`, 'EX', maxWait]);
       return res.status(200).json({ ok: true, mode: 'redis' });
     }
 
