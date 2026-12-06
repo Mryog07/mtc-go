@@ -1,0 +1,49 @@
+const crypto = require('crypto');
+
+function getClientIp(req) {
+  const fwd = req.headers['x-forwarded-for'];
+  if (typeof fwd === 'string' && fwd.length > 0) {
+    return fwd.split(',')[0].trim();
+  }
+  return req.headers['x-real-ip'] || req.socket?.remoteAddress || 'unknown';
+}
+
+async function redisCmd(command) {
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) return null;
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(command)
+  });
+  return res.json();
+}
+
+module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+
+  if (req.method !== 'POST') {
+    return res.status(405).json({ ok: false, error: 'Method not allowed' });
+  }
+
+  try {
+    const ip = getClientIp(req);
+    const ipHash = crypto.createHash('sha256').update(ip).digest('hex').slice(0, 24);
+    const now = String(Date.now());
+
+    const hasRedis = Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+    if (hasRedis) {
+      await redisCmd(['SET', `mtc_ip:${ipHash}`, now, 'EX', 600]);
+      return res.status(200).json({ ok: true, mode: 'redis' });
+    }
+
+    return res.status(200).json({ ok: true, mode: 'local' });
+  } catch (err) {
+    return res.status(200).json({ ok: true, mode: 'fallback' });
+  }
+};
