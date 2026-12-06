@@ -394,4 +394,164 @@
         htmlEl.setAttribute('data-theme', savedTheme);
 
         document.getElementById('themeToggle').addEventListener('click', () => {
-            const nextTheme = htmlEl.getAttribute('data-theme') === '
+            const nextTheme = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            htmlEl.setAttribute('data-theme', nextTheme);
+            localStorage.setItem('mtc_theme', nextTheme);
+        });
+
+        function updateTime() {
+            document.getElementById('time').innerText = new Date().toLocaleTimeString('en-US', {
+                hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true
+            });
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        const oldMap = {
+            'A':'Z','Z':'A','B':'Y','Y':'B','C':'X','X':'C','D':'W','W':'D','E':'V','V':'E',
+            'F':'U','U':'F','G':'T','T':'G','H':'S','S':'H','I':'R','R':'I','J':'Q','Q':'J',
+            'K':'P','P':'K','L':'O','O':'L','M':'N','N':'M',
+            'a':'z','z':'a','b':'y','y':'b','c':'x','x':'c','d':'w','w':'d','e':'v','v':'e',
+            'f':'u','u':'f','g':'t','t':'g','h':'s','s':'h','i':'r','r':'i','j':'q','q':'j',
+            'k':'p','p':'k','l':'o','o':'l','m':'n','n':'m',
+            '0':'9','9':'0','1':'8','8':'1','2':'7','7':'2','3':'6','6':'3','4':'5','5':'4'
+        };
+
+        const path = window.location.pathname;
+        const isUnlockMode = path.startsWith('/u/');
+        const isLocalPreview = window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+        let encId = '';
+        if (path.startsWith('/u/')) {
+            encId = decodeURIComponent(path.slice(3)).trim();
+        } else if (path.startsWith('/s/')) {
+            encId = decodeURIComponent(path.slice(3)).trim();
+        } else {
+            encId = (new URLSearchParams(window.location.search).get('v') || '').trim();
+        }
+
+        function showError(title, body) {
+            document.getElementById('verifyContent').style.display = 'none';
+            document.getElementById('unlockContent').style.display = 'none';
+            document.getElementById('errorTitle').innerText = title;
+            document.getElementById('errorBody').innerText = body;
+            document.getElementById('errorMsg').style.display = 'block';
+        }
+
+        function decodeStartTarget(code) {
+            if (code.startsWith('m2_')) {
+                let b64 = code.slice(3).split('').reverse().join('').replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                return decodeURIComponent(escape(atob(b64)));
+            }
+            const orig = code.split('').map(c => oldMap[c] || c).join('');
+            if (orig.startsWith('http://') || orig.startsWith('https://')) return orig;
+            if (orig.includes('t.me/') || orig.includes('start=')) return 'https://' + orig;
+            return 'https://nowshort.com/' + orig;
+        }
+
+        if (isUnlockMode) {
+            document.getElementById('heroTitle').innerHTML = 'Security Check &amp; <span class="gradient-highlight">Unlock</span>';
+            document.getElementById('heroSub').innerText = 'Verifying your session before releasing the final destination link.';
+            document.getElementById('cardLabel').innerText = 'Final Link Verification';
+            document.getElementById('verifyContent').style.display = 'none';
+            document.getElementById('unlockContent').style.display = 'block';
+
+            if (!encId) {
+                showError('Invalid Unlock Link', 'The link is incomplete. Please open the original link from Telegram.');
+            } else {
+                const localTs = Number(localStorage.getItem('mtc_start_ts') || 0);
+                fetch('/api/unlock', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code: encId, localTs })
+                })
+                .then(r => r.json())
+                .then(data => {
+                    localStorage.removeItem('mtc_start_ts');
+                    if (data.ok && data.url) {
+                        document.getElementById('u-spinner').style.display = 'none';
+                        document.getElementById('u-tick').style.display = 'flex';
+                        document.getElementById('unlockLabel').innerText = 'Verified! Opening link...';
+                        document.getElementById('unlockDesc').innerText = 'Your destination link is unlocked. Redirecting now.';
+                        const btn = document.getElementById('openDestBtn');
+                        btn.href = data.url;
+                        btn.style.display = 'block';
+                        setTimeout(() => { window.location.href = data.url; }, 1000);
+                    } else if (data.reason === 'too_fast') {
+                        showError(
+                            'Bypass Detected!',
+                            `Verification completed too fast (${data.elapsed}s). Automated bypass bots are blocked. Please open the original link from Telegram and complete all steps normally.`
+                        );
+                    } else if (data.reason === 'no_session' || data.reason === 'expired') {
+                        showError(
+                            'Direct Access Blocked',
+                            'No active verification session found. Please open the original protected link from our Telegram channel first.'
+                        );
+                    } else {
+                        showError('Invalid or Expired Link', 'Please return to Telegram and open the link again.');
+                    }
+                })
+                .catch(() => {
+                    showError('Verification Error', 'Unable to verify your session right now. Please try again from Telegram.');
+                });
+            }
+        } else {
+            if (!encId && !isLocalPreview) {
+                showError('Invalid or Expired Link', 'Please return to Telegram and open the link again.');
+            } else if (!encId && isLocalPreview) {
+                document.getElementById('previewNote').style.display = 'block';
+            }
+
+            let isVerifying = false;
+            function resetUI() {
+                isVerifying = false;
+                document.getElementById('c-box').style.display = 'block';
+                document.getElementById('c-spinner').style.display = 'none';
+                document.getElementById('c-tick').style.display = 'none';
+                document.getElementById('capLabel').innerText = 'Verify you are human';
+            }
+            window.addEventListener('pageshow', (e) => { if (e.persisted) resetUI(); });
+
+            document.getElementById('verifyWidget').addEventListener('click', function(e) {
+                if (!e.isTrusted || navigator.webdriver || isVerifying) return;
+                if (!encId && !isLocalPreview) return;
+
+                isVerifying = true;
+                document.getElementById('c-box').style.display = 'none';
+                document.getElementById('c-spinner').style.display = 'block';
+                document.getElementById('capLabel').innerText = 'Verifying...';
+
+                if (!isLocalPreview) {
+                    localStorage.setItem('mtc_start_ts', String(Date.now()));
+                    fetch('/api/start', { method: 'POST', keepalive: true }).catch(() => {});
+                }
+
+                setTimeout(() => {
+                    if (!encId && isLocalPreview) {
+                        document.getElementById('c-spinner').style.display = 'none';
+                        document.getElementById('c-tick').style.display = 'flex';
+                        document.getElementById('capLabel').innerText = 'Verified! (Preview Mode)';
+                        setTimeout(resetUI, 2000);
+                        return;
+                    }
+
+                    try {
+                        const finalUrl = decodeStartTarget(encId);
+                        document.getElementById('c-spinner').style.display = 'none';
+                        document.getElementById('c-tick').style.display = 'flex';
+                        document.getElementById('capLabel').innerText = 'Verified! Redirecting...';
+
+                        setTimeout(() => {
+                            window.location.href = finalUrl;
+                        }, 700);
+                    } catch (err) {
+                        resetUI();
+                        showError('Invalid Link', 'Could not decode this link. Please open it again from Telegram.');
+                    }
+                }, 1500);
+            });
+        }
+    </script>
+</body>
+</html>
