@@ -107,8 +107,8 @@ module.exports = async (req, res) => {
     const localTs = Number(body.localTs || 0);
     const ref = typeof body.ref === 'string' ? body.ref.trim() : '';
 
-    const minWait = parseInt(process.env.MIN_WAIT_SECONDS || '50', 10);
-    const maxWait = parseInt(process.env.MAX_WAIT_SECONDS || '240', 10);
+    const minWait = parseInt(process.env.MIN_WAIT_SECONDS || '70', 10);
+    const maxWait = parseInt(process.env.MAX_WAIT_SECONDS || '600', 10);
     const requireReferer = (process.env.REQUIRE_REFERER || 'true').toLowerCase() !== 'false';
     const checkIp = (process.env.CHECK_IP || 'true').toLowerCase() !== 'false';
 
@@ -128,30 +128,36 @@ module.exports = async (req, res) => {
     );
 
     if (hasRedis) {
-      const sid = getCookie(req, 'mtc_sid');
-      if (!sid) {
-        return res.status(200).json({ ok: false, reason: 'no_session' });
-      }
-
-      const key = `mtc_sess:${sid}`;
-      const data = await redisCmd(['GET', key]);
-      const rawVal = data && data.result ? String(data.result) : '';
-
-      if (!rawVal || !rawVal.includes(':')) {
-        return res.status(200).json({ ok: false, reason: 'no_session' });
-      }
-
-      const [storedIpHash, tsStr] = rawVal.split(':');
-      const startTs = Number(tsStr || 0);
-
-      await redisCmd(['DEL', key]);
-      res.setHeader('Set-Cookie', 'mtc_sid=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
-
       const ip = getClientIp(req);
       const ipHash = crypto.createHash('sha256').update(ip).digest('hex').slice(0, 24);
+      const sid = getCookie(req, 'mtc_sid');
+      const sessKey = sid ? `mtc_sess:${sid}` : '';
+      const ipKey = `mtc_ip:${ipHash}`;
 
-      if (checkIp && storedIpHash !== ipHash) {
-        return res.status(200).json({ ok: false, reason: 'ip_mismatch' });
+      let startTs = 0;
+
+      if (sessKey) {
+        const sessData = await redisCmd(['GET', sessKey]);
+        const rawVal = sessData && sessData.result ? String(sessData.result) : '';
+        if (rawVal && rawVal.includes(':')) {
+          const [storedIpHash, tsStr] = rawVal.split(':');
+          if (checkIp && storedIpHash !== ipHash) {
+            return res.status(200).json({ ok: false, reason: 'ip_mismatch' });
+          }
+          startTs = Number(tsStr || 0);
+        }
+      }
+
+      if (!startTs) {
+        const ipData = await redisCmd(['GET', ipKey]);
+        const ipVal = ipData && ipData.result ? String(ipData.result) : '';
+        if (ipVal) {
+          startTs = Number(ipVal);
+        }
+      }
+
+      if (!startTs) {
+        return res.status(200).json({ ok: false, reason: 'no_session' });
       }
 
       const elapsed = Math.floor((now - startTs) / 1000);
@@ -165,8 +171,17 @@ module.exports = async (req, res) => {
       }
 
       if (elapsed > maxWait) {
+        await Promise.all([
+          sessKey ? redisCmd(['DEL', sessKey]) : Promise.resolve(),
+          redisCmd(['DEL', ipKey])
+        ]);
         return res.status(200).json({ ok: false, reason: 'expired' });
       }
+
+      await Promise.all([
+        sessKey ? redisCmd(['EXPIRE', sessKey, 30]) : Promise.resolve(),
+        redisCmd(['EXPIRE', ipKey, 30])
+      ]);
 
       return res.status(200).json({ ok: true, url: targetUrl });
     }
