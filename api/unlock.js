@@ -18,6 +18,43 @@ function getClientIp(req) {
   return req.headers['x-real-ip'] || req.socket?.remoteAddress || 'unknown';
 }
 
+function getCookie(req, name) {
+  const raw = req.headers.cookie || '';
+  const parts = raw.split(';');
+  for (const part of parts) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const k = part.slice(0, idx).trim();
+    if (k === name) {
+      return decodeURIComponent(part.slice(idx + 1).trim());
+    }
+  }
+  return '';
+}
+
+function isValidReferer(ref, host) {
+  if (!ref || typeof ref !== 'string') return false;
+  const clean = ref.trim();
+  if (!clean.startsWith('http://') && !clean.startsWith('https://')) return false;
+  try {
+    const u = new URL(clean);
+    const refHost = u.hostname.toLowerCase();
+    const myHost = (host || '').split(':')[0].toLowerCase();
+    if (!refHost || refHost === myHost) return false;
+    if (
+      refHost === 't.me' ||
+      refHost.endsWith('.t.me') ||
+      refHost.endsWith('telegram.org') ||
+      refHost.endsWith('telegram.me')
+    ) {
+      return false;
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 async function redisCmd(command) {
   const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -68,11 +105,20 @@ module.exports = async (req, res) => {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const code = (body.code || '').trim();
     const localTs = Number(body.localTs || 0);
-    const minWait = parseInt(process.env.MIN_WAIT_SECONDS || '35', 10);
+    const ref = typeof body.ref === 'string' ? body.ref.trim() : '';
+
+    const minWait = parseInt(process.env.MIN_WAIT_SECONDS || '50', 10);
+    const maxWait = parseInt(process.env.MAX_WAIT_SECONDS || '240', 10);
+    const requireReferer = (process.env.REQUIRE_REFERER || 'true').toLowerCase() !== 'false';
+    const checkIp = (process.env.CHECK_IP || 'true').toLowerCase() !== 'false';
 
     const targetUrl = decodeDestination(code);
     if (!targetUrl) {
       return res.status(400).json({ ok: false, reason: 'invalid_link' });
+    }
+
+    if (requireReferer && !isValidReferer(ref, req.headers.host)) {
+      return res.status(200).json({ ok: false, reason: 'bypass_referer' });
     }
 
     const now = Date.now();
@@ -82,20 +128,33 @@ module.exports = async (req, res) => {
     );
 
     if (hasRedis) {
-      const ip = getClientIp(req);
-      const ipHash = crypto.createHash('sha256').update(ip).digest('hex').slice(0, 24);
-      const key = `mtc_ip:${ipHash}`;
-
-      const data = await redisCmd(['GET', key]);
-      const startTs = data && data.result ? Number(data.result) : 0;
-
-      if (!startTs) {
+      const sid = getCookie(req, 'mtc_sid');
+      if (!sid) {
         return res.status(200).json({ ok: false, reason: 'no_session' });
       }
 
-      const elapsed = Math.floor((now - startTs) / 1000);
-      await redisCmd(['DEL', key]);
+      const key = `mtc_sess:${sid}`;
+      const data = await redisCmd(['GET', key]);
+      const rawVal = data && data.result ? String(data.result) : '';
 
+      if (!rawVal || !rawVal.includes(':')) {
+        return res.status(200).json({ ok: false, reason: 'no_session' });
+      }
+
+      const [storedIpHash, tsStr] = rawVal.split(':');
+      const startTs = Number(tsStr || 0);
+
+      await redisCmd(['DEL', key]);
+      res.setHeader('Set-Cookie', 'mtc_sid=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
+
+      const ip = getClientIp(req);
+      const ipHash = crypto.createHash('sha256').update(ip).digest('hex').slice(0, 24);
+
+      if (checkIp && storedIpHash !== ipHash) {
+        return res.status(200).json({ ok: false, reason: 'ip_mismatch' });
+      }
+
+      const elapsed = Math.floor((now - startTs) / 1000);
       if (elapsed < minWait) {
         return res.status(200).json({
           ok: false,
@@ -103,6 +162,10 @@ module.exports = async (req, res) => {
           elapsed,
           required: minWait
         });
+      }
+
+      if (elapsed > maxWait) {
+        return res.status(200).json({ ok: false, reason: 'expired' });
       }
 
       return res.status(200).json({ ok: true, url: targetUrl });
@@ -121,7 +184,7 @@ module.exports = async (req, res) => {
         required: minWait
       });
     }
-    if (elapsed > 600) {
+    if (elapsed > maxWait) {
       return res.status(200).json({ ok: false, reason: 'expired' });
     }
 
