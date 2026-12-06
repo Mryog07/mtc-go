@@ -463,8 +463,13 @@
                 const localTs = Number(localStorage.getItem('mtc_start_ts') || 0);
                 fetch('/api/unlock', {
                     method: 'POST',
+                    credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ code: encId, localTs })
+                    body: JSON.stringify({
+                        code: encId,
+                        localTs,
+                        ref: document.referrer || ''
+                    })
                 })
                 .then(r => r.json())
                 .then(data => {
@@ -478,6 +483,16 @@
                         btn.href = data.url;
                         btn.style.display = 'block';
                         setTimeout(() => { window.location.href = data.url; }, 1000);
+                    } else if (data.reason === 'bypass_referer') {
+                        showError(
+                            'Bypass Detected!',
+                            'Direct link opening and bypass bots are blocked. Please open the original link from Telegram and complete all verification steps normally.'
+                        );
+                    } else if (data.reason === 'ip_mismatch') {
+                        showError(
+                            'Session Mismatch Blocked',
+                            'Your network or device changed during verification. Please open the original link again from Telegram without switching browsers or networks.'
+                        );
                     } else if (data.reason === 'too_fast') {
                         showError(
                             'Bypass Detected!',
@@ -486,7 +501,7 @@
                     } else if (data.reason === 'no_session' || data.reason === 'expired') {
                         showError(
                             'Direct Access Blocked',
-                            'No active verification session found. Please open the original protected link from our Telegram channel first.'
+                            'No active verification session found. Please open the original protected link from our Telegram channel in the same browser.'
                         );
                     } else {
                         showError('Invalid or Expired Link', 'Please return to Telegram and open the link again.');
@@ -513,6 +528,10 @@
             }
             window.addEventListener('pageshow', (e) => { if (e.persisted) resetUI(); });
 
+            function waitMs(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
             document.getElementById('verifyWidget').addEventListener('click', function(e) {
                 if (!e.isTrusted || navigator.webdriver || isVerifying) return;
                 if (!encId && !isLocalPreview) return;
@@ -522,12 +541,20 @@
                 document.getElementById('c-spinner').style.display = 'block';
                 document.getElementById('capLabel').innerText = 'Verifying...';
 
+                let startReq = Promise.resolve();
                 if (!isLocalPreview) {
                     localStorage.setItem('mtc_start_ts', String(Date.now()));
-                    fetch('/api/start', { method: 'POST', keepalive: true }).catch(() => {});
+                    startReq = fetch('/api/start', {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        keepalive: true
+                    }).catch(() => {});
                 }
 
-                setTimeout(() => {
+                Promise.all([
+                    waitMs(1500),
+                    Promise.race([startReq, waitMs(3500)])
+                ]).then(() => {
                     if (!encId && isLocalPreview) {
                         document.getElementById('c-spinner').style.display = 'none';
                         document.getElementById('c-tick').style.display = 'flex';
@@ -549,7 +576,7 @@
                         resetUI();
                         showError('Invalid Link', 'Could not decode this link. Please open it again from Telegram.');
                     }
-                }, 1500);
+                });
             });
         }
     </script>
