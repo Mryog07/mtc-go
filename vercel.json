@@ -1,5 +1,14 @@
 {
   "rewrites": [
-    { "source": "/s/:id", "destination": "/gen.html" }
+    { "source": "/s/:path*", "destination": "/index.html" },
+    { "source": "/u/:path*", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, no-cache, must-revalidate" }
+      ]
+    }
   ]
 }
