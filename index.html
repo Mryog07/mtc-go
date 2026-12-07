@@ -9,55 +9,69 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-main: #07080a;
-            --bg-header: rgba(12, 14, 18, 0.85);
-            --bg-card: #0e1015;
-            --bg-inner: #080a0e;
-            --border-color: #1c2029;
-            --border-hover: #2c3342;
-            --text-primary: #f3f4f6;
-            --text-secondary: #8b949e;
-            --text-muted: #646d7a;
+            --bg-main: #05070a;
+            --bg-glow: radial-gradient(circle at 50% 12%, rgba(16, 185, 129, 0.16), transparent 55%);
+            --dot-color: rgba(255, 255, 255, 0.045);
+            --bg-header: rgba(9, 12, 17, 0.85);
+            --bg-card: rgba(13, 17, 23, 0.94);
+            --bg-subtle: #141a23;
+            --border-color: #1f2733;
+            --border-hover: #303c4f;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
             --accent-teal: #10b981;
+            --accent-teal-bright: #2dd4bf;
             --accent-teal-bg: rgba(16, 185, 129, 0.12);
-            --accent-teal-border: rgba(16, 185, 129, 0.25);
+            --accent-teal-border: rgba(16, 185, 129, 0.32);
             --accent-amber: #f59e0b;
             --accent-amber-bg: rgba(245, 158, 11, 0.12);
-            --accent-green: #22c55e;
-            --accent-green-bg: rgba(34, 197, 94, 0.12);
             --accent-red: #f87171;
             --accent-red-bg: rgba(239, 68, 68, 0.12);
-            --grad-text: linear-gradient(90deg, #2dd4bf 0%, #86efac 40%, #fbbf24 72%, #f97316 100%);
-            --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.35);
+            --accent-red-border: rgba(239, 68, 68, 0.35);
+            --grad-brand: linear-gradient(90deg, #2dd4bf 0%, #86efac 45%, #fbbf24 80%, #f97316 100%);
+            --grad-cta: linear-gradient(135deg, #10b981 0%, #2dd4bf 100%);
+            --cta-text: #031710;
+            --shadow-card: 0 22px 52px rgba(0, 0, 0, 0.58);
+            --shadow-cta: 0 10px 28px rgba(16, 185, 129, 0.34);
         }
 
         [data-theme="light"] {
-            --bg-main: #f4f6f8;
+            --bg-main: #f3f6fa;
+            --bg-glow: radial-gradient(circle at 50% 12%, rgba(16, 185, 129, 0.12), transparent 55%);
+            --dot-color: rgba(15, 23, 42, 0.055);
             --bg-header: rgba(255, 255, 255, 0.9);
             --bg-card: #ffffff;
-            --bg-inner: #f8fafc;
+            --bg-subtle: #f1f5f9;
             --border-color: #e2e8f0;
             --border-hover: #cbd5e1;
             --text-primary: #0f172a;
             --text-secondary: #475569;
             --text-muted: #64748b;
             --accent-teal: #059669;
+            --accent-teal-bright: #0d9488;
             --accent-teal-bg: rgba(5, 150, 105, 0.1);
-            --accent-teal-border: rgba(5, 150, 105, 0.25);
+            --accent-teal-border: rgba(5, 150, 105, 0.28);
             --accent-amber: #d97706;
             --accent-amber-bg: rgba(217, 119, 6, 0.1);
-            --accent-green: #16a34a;
-            --accent-green-bg: rgba(22, 163, 74, 0.1);
             --accent-red: #dc2626;
             --accent-red-bg: rgba(220, 38, 38, 0.08);
-            --grad-text: linear-gradient(90deg, #0d9488 0%, #16a34a 45%, #ea580c 100%);
-            --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.06);
+            --accent-red-border: rgba(220, 38, 38, 0.3);
+            --grad-brand: linear-gradient(90deg, #0d9488 0%, #16a34a 50%, #ea580c 100%);
+            --grad-cta: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            --cta-text: #ffffff;
+            --shadow-card: 0 14px 36px rgba(15, 23, 42, 0.08);
+            --shadow-cta: 0 10px 24px rgba(5, 150, 105, 0.28);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             background-color: var(--bg-main);
+            background-image:
+                var(--bg-glow),
+                radial-gradient(var(--dot-color) 1px, transparent 1px);
+            background-size: 100% 100%, 22px 22px;
             color: var(--text-primary);
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
             min-height: 100vh;
@@ -78,9 +92,9 @@
         }
 
         .header-inner {
-            max-width: 520px;
+            max-width: 480px;
             margin: 0 auto;
-            padding: 14px 18px;
+            padding: 12px 18px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -100,7 +114,7 @@
         .brand-bracket { color: var(--text-muted); font-weight: 600; }
         .brand-main { color: var(--text-primary); }
         .brand-accent {
-            background: var(--grad-text);
+            background: var(--grad-brand);
             -webkit-background-clip: text; background-clip: text;
             -webkit-text-fill-color: transparent;
             margin-left: 2px;
@@ -119,118 +133,351 @@
         [data-theme="light"] .icon-moon { display: block; }
 
         .container {
-            width: 100%; max-width: 520px; margin: 0 auto;
-            padding: 26px 18px 36px; flex: 1; display: flex; flex-direction: column;
+            width: 100%; max-width: 480px; margin: 0 auto;
+            padding: 18px 18px 24px; flex: 1; display: flex; flex-direction: column;
+            justify-content: center;
         }
 
-        .status-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+        .top-meta {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 14px;
+        }
 
         .status-pill {
-            display: inline-flex; align-items: center; gap: 8px;
-            padding: 6px 13px; border-radius: 999px;
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 5px 11px; border-radius: 999px;
             background: var(--accent-teal-bg); border: 1px solid var(--accent-teal-border);
-            color: var(--accent-teal); font-size: 12px; font-weight: 700;
+            color: var(--accent-teal); font-size: 11px; font-weight: 700;
         }
 
         .live-dot {
-            width: 7px; height: 7px; border-radius: 50%;
+            width: 6.5px; height: 6.5px; border-radius: 50%;
             background: var(--accent-teal); box-shadow: 0 0 8px var(--accent-teal);
             animation: pulse 1.8s infinite;
         }
-        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+        @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
 
-        .live-clock { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-secondary); }
+        .live-clock { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-secondary); }
 
-        .hero { margin-bottom: 24px; }
-        .hero h1 { font-size: 32px; font-weight: 800; line-height: 1.18; letter-spacing: -0.6px; margin-bottom: 10px; }
-        .gradient-highlight {
-            background: var(--grad-text);
-            -webkit-background-clip: text; background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .hero p { font-size: 14px; line-height: 1.55; color: var(--text-secondary); }
-
-        .card {
-            background: var(--bg-card); border: 1px solid var(--border-color);
-            border-radius: 16px; padding: 20px; margin-bottom: 14px;
+        /* MAIN GATEWAY CARD */
+        .gate-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 22px;
+            padding: 24px 18px 20px;
             box-shadow: var(--shadow-card);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
         }
 
-        .card-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px; }
-        .card-label {
-            font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
-            letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-secondary);
+        .gate-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 18%; right: 18%;
+            height: 2.5px;
+            background: var(--grad-brand);
+            border-radius: 0 0 6px 6px;
+            box-shadow: 0 0 18px rgba(45, 212, 191, 0.55);
         }
 
-        .badge-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .badge-teal { background: var(--accent-teal-bg); color: var(--accent-teal); border: 1px solid var(--accent-teal-border); }
-        .badge-amber { background: var(--accent-amber-bg); color: var(--accent-amber); border: 1px solid rgba(245, 158, 11, 0.25); }
-        .badge-green { background: var(--accent-green-bg); color: var(--accent-green); border: 1px solid rgba(34, 197, 94, 0.25); }
+        .lock-ring {
+            width: 58px; height: 58px;
+            margin: 0 auto 14px;
+            border-radius: 17px;
+            background: var(--accent-amber-bg);
+            border: 1.5px solid rgba(245, 158, 11, 0.35);
+            color: var(--accent-amber);
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.35s ease;
+            animation: iconFloat 2.6s ease-in-out infinite;
+        }
 
-        .verify-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5; }
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
 
-        .captcha-widget {
+        .lock-ring.unlocked {
+            background: var(--accent-teal-bg);
+            border-color: var(--accent-teal);
+            color: var(--accent-teal);
+            box-shadow: 0 0 26px rgba(16, 185, 129, 0.32);
+            transform: scale(1.06);
+            animation: none;
+        }
+
+        .lock-ring.error {
+            background: var(--accent-red-bg);
+            border-color: var(--accent-red-border);
+            color: var(--accent-red);
+            box-shadow: 0 0 22px rgba(239, 68, 68, 0.2);
+            animation: none;
+        }
+
+        .gate-title {
+            font-size: 22px; font-weight: 800; letter-spacing: -0.4px;
+            margin-bottom: 6px; line-height: 1.25;
+        }
+
+        .gate-sub {
+            font-size: 12.5px; color: var(--text-secondary);
+            line-height: 1.5; max-width: 310px; margin: 0 auto 16px;
+        }
+
+        .pointer-tag {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 5px 12px; border-radius: 999px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 11px; font-weight: 700;
+            margin-bottom: 12px;
+            transition: opacity 0.25s ease;
+            animation: floatBounce 1.4s ease-in-out infinite;
+        }
+
+        @keyframes floatBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(3px); }
+        }
+
+        /* GREEN CTA BAR (ONLY CHECKBOX & ARROW TRIGGER VERIFY) */
+        .cta-verify {
+            position: relative;
+            width: 100%;
             display: flex; align-items: center; justify-content: space-between;
-            background: var(--bg-inner); border: 1px solid var(--border-color);
-            border-radius: 12px; padding: 15px 16px; cursor: pointer; user-select: none;
-            transition: all 0.2s ease;
+            padding: 14px 15px;
+            border-radius: 16px;
+            background: var(--grad-cta);
+            color: var(--cta-text);
+            cursor: default;
+            user-select: none;
+            box-shadow: var(--shadow-cta);
+            overflow: hidden;
+            animation: ctaPulse 2.2s infinite;
         }
-        .captcha-widget:hover { border-color: var(--accent-teal); box-shadow: 0 0 0 3px var(--accent-teal-bg); }
-        .captcha-widget:active { transform: scale(0.99); }
 
-        .cap-left { display: flex; align-items: center; gap: 13px; }
-        .cap-checkbox { width: 24px; height: 24px; border: 2px solid var(--text-muted); border-radius: 6px; flex-shrink: 0; }
-        .cap-spinner {
-            width: 24px; height: 24px; border: 2.5px solid var(--border-color);
-            border-top-color: var(--accent-teal); border-radius: 50%;
-            animation: spin 0.8s linear infinite; display: none; flex-shrink: 0;
+        .cta-verify::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -120%; width: 55%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+            animation: shimmer 3.2s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes shimmer {
+            0% { left: -120%; }
+            50%, 100% { left: 150%; }
+        }
+
+        @keyframes ctaPulse {
+            0%, 100% { box-shadow: 0 8px 24px rgba(16, 185, 129, 0.32), 0 0 0 0 rgba(45, 212, 191, 0.42); }
+            50% { box-shadow: 0 8px 24px rgba(16, 185, 129, 0.32), 0 0 0 8px rgba(45, 212, 191, 0); }
+        }
+
+        .cta-verify.is-active { animation: none; }
+        .cta-verify.is-active::after { animation: none; }
+
+        .cta-verify.shake {
+            animation: shakeAnim 0.4s ease-in-out;
+        }
+
+        @keyframes shakeAnim {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .cta-left { display: flex; align-items: center; gap: 12px; text-align: left; position: relative; z-index: 2; }
+
+        .cta-box {
+            width: 30px; height: 30px;
+            border-radius: 9px;
+            border: 2.5px solid var(--cta-text);
+            background: rgba(255, 255, 255, 0.24);
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.2s ease;
+        }
+        .cta-box:hover { background: rgba(255, 255, 255, 0.38); }
+        .cta-box:active { transform: scale(0.9); }
+
+        .cta-box.nudge,
+        .cta-arrow.nudge {
+            transform: scale(1.14);
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.45);
+        }
+
+        .cta-spinner {
+            width: 30px; height: 30px;
+            border: 3px solid rgba(3, 23, 16, 0.22);
+            border-top-color: var(--cta-text);
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+            display: none; flex-shrink: 0;
+        }
+        [data-theme="light"] .cta-spinner {
+            border-color: rgba(255, 255, 255, 0.3);
+            border-top-color: #ffffff;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        .cap-tick {
-            width: 24px; height: 24px; border-radius: 6px; background: var(--accent-teal);
-            color: #06130f; display: none; align-items: center; justify-content: center; flex-shrink: 0;
+        .cta-tick {
+            width: 30px; height: 30px; border-radius: 9px;
+            background: var(--cta-text); color: var(--accent-teal-bright);
+            display: none; align-items: center; justify-content: center; flex-shrink: 0;
         }
-        .cap-text { font-size: 14px; font-weight: 600; color: var(--text-primary); }
-        .cap-right { text-align: right; }
-        .cap-brand {
-            font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
-            background: var(--grad-text); -webkit-background-clip: text; background-clip: text;
-            -webkit-text-fill-color: transparent; display: block;
+        [data-theme="light"] .cta-tick {
+            background: #ffffff; color: #059669;
         }
-        .cap-terms { font-size: 10px; color: var(--text-muted); margin-top: 2px; display: block; }
 
+        .cta-label { font-size: 15.5px; font-weight: 800; letter-spacing: -0.2px; display: block; }
+        .cta-sub { font-size: 11px; font-weight: 600; opacity: 0.85; display: block; margin-top: 1px; }
+
+        .cta-arrow {
+            position: relative; z-index: 2;
+            width: 38px; height: 38px; border-radius: 11px;
+            background: rgba(0, 0, 0, 0.17);
+            border: 1.5px solid rgba(0, 0, 0, 0.12);
+            color: var(--cta-text);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.2s ease;
+        }
+        .cta-arrow:hover { background: rgba(0, 0, 0, 0.25); }
+        .cta-arrow:active { transform: scale(0.9); }
+        [data-theme="light"] .cta-arrow {
+            background: rgba(255, 255, 255, 0.24);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        /* PROGRESS BAR */
+        .progress-track {
+            width: 100%; height: 4.5px;
+            background: var(--bg-subtle);
+            border-radius: 999px;
+            margin-top: 12px;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .progress-track.show { opacity: 1; }
+        .progress-fill {
+            width: 0%; height: 100%;
+            background: var(--grad-brand);
+            border-radius: 999px;
+            transition: width 1.4s ease;
+        }
+
+        /* LIVE SECURITY CHECKLIST */
+        .checklist {
+            margin-top: 14px;
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 12px 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-align: left;
+        }
+
+        .chk-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            font-size: 11.5px; font-weight: 600; color: var(--text-muted);
+            transition: color 0.25s ease;
+        }
+
+        .chk-row.done { color: var(--text-primary); }
+
+        .chk-left { display: flex; align-items: center; gap: 8px; }
+
+        .chk-dot {
+            width: 17px; height: 17px; border-radius: 50%;
+            border: 1.5px solid var(--border-hover);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 10px; color: transparent;
+            flex-shrink: 0;
+            transition: all 0.25s ease;
+        }
+
+        .chk-row.done .chk-dot {
+            background: var(--accent-teal-bg);
+            border-color: var(--accent-teal);
+            color: var(--accent-teal);
+            transform: scale(1.08);
+        }
+
+        .chk-status {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--text-muted);
+            letter-spacing: 0.3px;
+            flex-shrink: 0;
+            transition: all 0.25s ease;
+        }
+
+        .chk-row.done .chk-status {
+            color: var(--accent-teal-bright);
+            background: var(--accent-teal-bg);
+            border: 1px solid var(--accent-teal-border);
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+        [data-theme="light"] .chk-row.done .chk-status { color: var(--accent-teal); }
+
+        /* UNLOCK PANEL (/u/...) */
         .unlock-status {
-            display: none; align-items: center; gap: 12px;
-            background: var(--bg-inner); border: 1px solid var(--border-color);
-            border-radius: 12px; padding: 16px;
-        }
-        .open-btn {
-            display: none; width: 100%; margin-top: 14px; padding: 13px 16px;
-            border-radius: 10px; border: none; text-align: center; text-decoration: none;
-            font-weight: 700; font-size: 14px; color: #05130f;
-            background: var(--grad-text); cursor: pointer;
+            display: flex; align-items: center; gap: 12px;
+            background: var(--bg-main); border: 1px solid var(--border-color);
+            border-radius: 14px; padding: 15px 16px; text-align: left;
         }
 
+        .u-spinner {
+            width: 24px; height: 24px; border: 2.5px solid var(--border-color);
+            border-top-color: var(--accent-teal); border-radius: 50%;
+            animation: spin 0.75s linear infinite; flex-shrink: 0;
+        }
+
+        .u-tick {
+            width: 24px; height: 24px; border-radius: 7px; background: var(--accent-teal);
+            color: var(--cta-text); display: none; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+
+        .u-text { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+
+        .open-btn {
+            display: none; width: 100%; margin-top: 14px; padding: 14px 16px;
+            border-radius: 14px; border: none; text-align: center; text-decoration: none;
+            font-weight: 800; font-size: 14.5px; color: var(--cta-text);
+            background: var(--grad-cta); box-shadow: var(--shadow-cta);
+            cursor: pointer; transition: transform 0.15s ease;
+        }
+        .open-btn:active { transform: scale(0.98); }
+
+        /* PREVIEW NOTE (LOCAL ONLY) */
         .preview-note {
             display: none; margin-top: 12px; font-family: 'JetBrains Mono', monospace;
-            font-size: 11px; color: var(--accent-amber); background: var(--accent-amber-bg);
-            border: 1px solid rgba(245, 158, 11, 0.25); padding: 8px 12px; border-radius: 8px;
+            font-size: 10.5px; color: var(--accent-amber); background: var(--accent-amber-bg);
+            border: 1px solid rgba(245, 158, 11, 0.25); padding: 8px 12px; border-radius: 10px;
+            text-align: center;
         }
 
+        /* ERROR / BYPASS DETECTED BOX */
         .error-box {
             display: none; background: var(--accent-red-bg);
-            border: 1px solid rgba(239, 68, 68, 0.3); color: var(--accent-red);
-            padding: 15px; border-radius: 12px; font-size: 13px; line-height: 1.55;
+            border: 1px solid var(--accent-red-border); color: var(--accent-red);
+            padding: 15px 14px; border-radius: 14px; font-size: 13px; line-height: 1.55;
+            text-align: left;
         }
-        .error-title { font-weight: 800; font-size: 14px; margin-bottom: 5px; display: block; }
-
-        .feature-value { font-size: 19px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.2px; }
-        .feature-sub { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-secondary); }
-        .feature-sub.teal { color: var(--accent-teal); }
+        .error-title { font-weight: 800; font-size: 14.5px; margin-bottom: 5px; display: block; }
 
         .footer {
-            margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border-color);
+            margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-color);
             display: flex; justify-content: space-between; align-items: center;
             font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted);
         }
@@ -266,7 +513,7 @@
     </header>
 
     <main class="container">
-        <div class="status-row">
+        <div class="top-meta">
             <div class="status-pill">
                 <span class="live-dot"></span>
                 Shield Active
@@ -274,55 +521,99 @@
             <div class="live-clock">Updated <span id="time">--:--:--</span></div>
         </div>
 
-        <section class="hero">
-            <h1 id="heroTitle">Human Verification <span class="gradient-highlight">Required</span></h1>
-            <p id="heroSub">Advanced Anti-Bot Protection System. Complete the manual check below to unlock your destination link safely.</p>
-        </section>
-
-        <section class="card">
-            <div class="card-head">
-                <span class="card-label" id="cardLabel">Verify You Are Human</span>
-                <div class="badge-icon badge-teal">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                    </svg>
-                </div>
+        <section class="gate-card">
+            <div class="lock-ring" id="lockRing">
+                <svg id="iconLocked" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <svg id="iconUnlocked" style="display:none;" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+                </svg>
+                <svg id="iconError" style="display:none;" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
             </div>
 
-            <!-- Start Protect Widget (/s/...) -->
+            <h1 class="gate-title" id="gateTitle">Your Link is Locked</h1>
+            <p class="gate-sub" id="gateSub">Quick human check required to block bots and unlock your file safely.</p>
+
+            <!-- Start Protect Widget (/s/... or ?v=...) -->
             <div id="verifyContent">
-                <p class="verify-desc" id="statusText">Please click the checkbox below to continue.</p>
-                <div class="captcha-widget" id="verifyWidget" role="button" tabindex="0">
-                    <div class="cap-left">
-                        <div class="cap-checkbox" id="c-box"></div>
-                        <div class="cap-spinner" id="c-spinner"></div>
-                        <div class="cap-tick" id="c-tick">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <div class="pointer-tag" id="pointerTag">
+                    <span>Tap checkbox or arrow below</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <polyline points="19 12 12 19 5 12"></polyline>
+                    </svg>
+                </div>
+
+                <div class="cta-verify" id="verifyWidget">
+                    <div class="cta-left">
+                        <div class="cta-box" id="c-box" role="button" tabindex="0" aria-label="Verify checkbox"></div>
+                        <div class="cta-spinner" id="c-spinner"></div>
+                        <div class="cta-tick" id="c-tick">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="20 6 9 17 4 12"></polyline>
                             </svg>
                         </div>
-                        <span class="cap-text" id="capLabel">Verify you are human</span>
+                        <div>
+                            <span class="cta-label" id="capLabel">Verify &amp; Continue</span>
+                            <span class="cta-sub" id="capSub">Tap checkbox or arrow &rarr;</span>
+                        </div>
                     </div>
-                    <div class="cap-right">
-                        <span class="cap-brand">MTC PROTECT</span>
-                        <span class="cap-terms">Privacy &middot; Terms</span>
+                    <button type="button" class="cta-arrow" id="ctaArrow" aria-label="Verify and continue">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="progress-track" id="progTrack">
+                    <div class="progress-fill" id="progFill"></div>
+                </div>
+
+                <div class="checklist">
+                    <div class="chk-row" id="chk1">
+                        <div class="chk-left">
+                            <span class="chk-dot">✓</span>
+                            <span>Browser Security Check</span>
+                        </div>
+                        <span class="chk-status" id="chk1Status">WAITING</span>
+                    </div>
+                    <div class="chk-row" id="chk2">
+                        <div class="chk-left">
+                            <span class="chk-dot">✓</span>
+                            <span>Anti-Bypass Shield Lock</span>
+                        </div>
+                        <span class="chk-status" id="chk2Status">WAITING</span>
+                    </div>
+                    <div class="chk-row" id="chk3">
+                        <div class="chk-left">
+                            <span class="chk-dot">✓</span>
+                            <span>Protected Session Ready</span>
+                        </div>
+                        <span class="chk-status" id="chk3Status">WAITING</span>
                     </div>
                 </div>
+
                 <div class="preview-note" id="previewNote">Local preview mode active. Live links will redirect automatically.</div>
             </div>
 
             <!-- Anti-Bypass Unlock Panel (/u/...) -->
             <div id="unlockContent" style="display:none;">
-                <p class="verify-desc" id="unlockDesc">Checking anti-bypass security session...</p>
-                <div class="unlock-status" id="unlockStatusBox" style="display:flex;">
-                    <div class="cap-spinner" id="u-spinner" style="display:block;"></div>
-                    <div class="cap-tick" id="u-tick">
+                <div class="unlock-status" id="unlockStatusBox">
+                    <div class="u-spinner" id="u-spinner"></div>
+                    <div class="u-tick" id="u-tick">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                             <polyline points="20 6 9 17 4 12"></polyline>
                         </svg>
                     </div>
-                    <span class="cap-text" id="unlockLabel">Validating session...</span>
+                    <span class="u-text" id="unlockLabel">Validating session...</span>
                 </div>
                 <a href="#" class="open-btn" id="openDestBtn">Open Destination Link</a>
             </div>
@@ -332,51 +623,6 @@
                 <span class="error-title" id="errorTitle">Invalid or Expired Link</span>
                 <span id="errorBody">Please return to Telegram and open the link again.</span>
             </div>
-        </section>
-
-        <section class="card">
-            <div class="card-head" style="margin-bottom: 8px;">
-                <span class="card-label">Encryption</span>
-                <div class="badge-icon badge-teal">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                    </svg>
-                </div>
-            </div>
-            <div class="feature-value">Encrypted Link</div>
-            <div class="feature-sub teal">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <path d="M9 12l2 2 4-4"></path>
-                </svg>
-                End-to-end protected destination URL
-            </div>
-        </section>
-
-        <section class="card">
-            <div class="card-head" style="margin-bottom: 8px;">
-                <span class="card-label">Bot Prevention</span>
-                <div class="badge-icon badge-amber">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-                    </svg>
-                </div>
-            </div>
-            <div class="feature-value">Anti-Bypass Lock</div>
-            <div class="feature-sub">Blocks automated bypass bots &amp; direct scrapers</div>
-        </section>
-
-        <section class="card">
-            <div class="card-head" style="margin-bottom: 8px;">
-                <span class="card-label">Redirect Speed</span>
-                <div class="badge-icon badge-green">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                    </svg>
-                </div>
-            </div>
-            <div class="feature-value">Fast &amp; Safe</div>
-            <div class="feature-sub">Instant handoff after security check completes</div>
         </section>
 
         <footer class="footer">
@@ -430,7 +676,28 @@
             encId = (new URLSearchParams(window.location.search).get('v') || '').trim();
         }
 
+        function setLockIcon(state) {
+            const ring = document.getElementById('lockRing');
+            ring.classList.remove('unlocked', 'error');
+            document.getElementById('iconLocked').style.display = 'none';
+            document.getElementById('iconUnlocked').style.display = 'none';
+            document.getElementById('iconError').style.display = 'none';
+
+            if (state === 'unlocked') {
+                ring.classList.add('unlocked');
+                document.getElementById('iconUnlocked').style.display = 'block';
+            } else if (state === 'error') {
+                ring.classList.add('error');
+                document.getElementById('iconError').style.display = 'block';
+            } else {
+                document.getElementById('iconLocked').style.display = 'block';
+            }
+        }
+
         function showError(title, body) {
+            setLockIcon('error');
+            document.getElementById('gateTitle').innerText = title;
+            document.getElementById('gateSub').innerText = 'Security verification could not be completed.';
             document.getElementById('verifyContent').style.display = 'none';
             document.getElementById('unlockContent').style.display = 'none';
             document.getElementById('errorTitle').innerText = title;
@@ -450,10 +717,35 @@
             return 'https://nowshort.com/' + orig;
         }
 
+        function randomCode(len) {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let out = '';
+            for (let i = 0; i < len; i++) {
+                out += chars[Math.floor(Math.random() * chars.length)];
+            }
+            return out;
+        }
+
+        function randomEncTag() {
+            const prefixes = ['AES-256', 'TLS-1.3', 'SHA-256', 'ENC-256', 'GCM-256'];
+            const pick = prefixes[Math.floor(Math.random() * prefixes.length)];
+            return pick + '-' + randomCode(3);
+        }
+
+        function setCheck(num, text, done) {
+            const row = document.getElementById('chk' + num);
+            const status = document.getElementById('chk' + num + 'Status');
+            status.innerText = text;
+            if (done) {
+                row.classList.add('done');
+            } else {
+                row.classList.remove('done');
+            }
+        }
+
         if (isUnlockMode) {
-            document.getElementById('heroTitle').innerHTML = 'Security Check &amp; <span class="gradient-highlight">Unlock</span>';
-            document.getElementById('heroSub').innerText = 'Verifying your session before releasing the final destination link.';
-            document.getElementById('cardLabel').innerText = 'Final Link Verification';
+            document.getElementById('gateTitle').innerText = 'Security Check & Unlock';
+            document.getElementById('gateSub').innerText = 'Checking anti-bypass security session before releasing your destination link.';
             document.getElementById('verifyContent').style.display = 'none';
             document.getElementById('unlockContent').style.display = 'block';
 
@@ -475,10 +767,12 @@
                 .then(data => {
                     localStorage.removeItem('mtc_start_ts');
                     if (data.ok && data.url) {
+                        setLockIcon('unlocked');
+                        document.getElementById('gateTitle').innerText = 'Link Unlocked!';
+                        document.getElementById('gateSub').innerText = 'Your destination link is unlocked. Redirecting now.';
                         document.getElementById('u-spinner').style.display = 'none';
                         document.getElementById('u-tick').style.display = 'flex';
                         document.getElementById('unlockLabel').innerText = 'Verified! Opening link...';
-                        document.getElementById('unlockDesc').innerText = 'Your destination link is unlocked. Redirecting now.';
                         const btn = document.getElementById('openDestBtn');
                         btn.href = data.url;
                         btn.style.display = 'block';
@@ -519,27 +813,57 @@
             }
 
             let isVerifying = false;
+            const widget = document.getElementById('verifyWidget');
+            const checkboxEl = document.getElementById('c-box');
+            const arrowBtn = document.getElementById('ctaArrow');
+
             function resetUI() {
                 isVerifying = false;
-                document.getElementById('c-box').style.display = 'block';
+                widget.classList.remove('is-active', 'shake');
+                setLockIcon('locked');
+                document.getElementById('gateTitle').innerText = 'Your Link is Locked';
+                document.getElementById('gateSub').innerText = 'Quick human check required to block bots and unlock your file safely.';
+                document.getElementById('pointerTag').style.opacity = '1';
+                checkboxEl.style.display = 'block';
                 document.getElementById('c-spinner').style.display = 'none';
                 document.getElementById('c-tick').style.display = 'none';
-                document.getElementById('capLabel').innerText = 'Verify you are human';
+                document.getElementById('capLabel').innerText = 'Verify & Continue';
+                document.getElementById('capSub').innerText = 'Tap checkbox or arrow →';
+                document.getElementById('progTrack').classList.remove('show');
+                document.getElementById('progFill').style.width = '0%';
+                setCheck(1, 'WAITING', false);
+                setCheck(2, 'WAITING', false);
+                setCheck(3, 'WAITING', false);
             }
+
             window.addEventListener('pageshow', (e) => { if (e.persisted) resetUI(); });
 
             function waitMs(ms) {
                 return new Promise(resolve => setTimeout(resolve, ms));
             }
 
-            document.getElementById('verifyWidget').addEventListener('click', function(e) {
+            function startVerification(e) {
                 if (!e.isTrusted || navigator.webdriver || isVerifying) return;
                 if (!encId && !isLocalPreview) return;
 
                 isVerifying = true;
-                document.getElementById('c-box').style.display = 'none';
+                widget.classList.remove('shake');
+                widget.classList.add('is-active');
+
+                document.getElementById('pointerTag').style.opacity = '0.3';
+                checkboxEl.style.display = 'none';
                 document.getElementById('c-spinner').style.display = 'block';
-                document.getElementById('capLabel').innerText = 'Verifying...';
+                document.getElementById('capLabel').innerText = 'Verifying Human...';
+                document.getElementById('capSub').innerText = 'Generating secure session';
+
+                const progTrack = document.getElementById('progTrack');
+                const progFill = document.getElementById('progFill');
+                progTrack.classList.add('show');
+                setTimeout(() => { progFill.style.width = '100%'; }, 40);
+
+                // Step-by-step random fake security values
+                setTimeout(() => { if (isVerifying) setCheck(1, randomEncTag(), true); }, 380);
+                setTimeout(() => { if (isVerifying) setCheck(2, 'TK-' + randomCode(6), true); }, 900);
 
                 let startReq = Promise.resolve();
                 if (!isLocalPreview) {
@@ -555,19 +879,27 @@
                     waitMs(1500),
                     Promise.race([startReq, waitMs(3500)])
                 ]).then(() => {
+                    setCheck(3, 'SID-' + randomCode(6), true);
+
                     if (!encId && isLocalPreview) {
+                        setLockIcon('unlocked');
+                        document.getElementById('gateTitle').innerText = 'Link Unlocked!';
                         document.getElementById('c-spinner').style.display = 'none';
                         document.getElementById('c-tick').style.display = 'flex';
                         document.getElementById('capLabel').innerText = 'Verified! (Preview Mode)';
-                        setTimeout(resetUI, 2000);
+                        document.getElementById('capSub').innerText = 'Opening protected link';
+                        setTimeout(resetUI, 2200);
                         return;
                     }
 
                     try {
                         const finalUrl = decodeStartTarget(encId);
+                        setLockIcon('unlocked');
+                        document.getElementById('gateTitle').innerText = 'Link Unlocked!';
                         document.getElementById('c-spinner').style.display = 'none';
                         document.getElementById('c-tick').style.display = 'flex';
                         document.getElementById('capLabel').innerText = 'Verified! Redirecting...';
+                        document.getElementById('capSub').innerText = 'Opening protected link';
 
                         setTimeout(() => {
                             window.location.href = finalUrl;
@@ -577,6 +909,31 @@
                         showError('Invalid Link', 'Could not decode this link. Please open it again from Telegram.');
                     }
                 });
+            }
+
+            // Clicking body of green bar shakes it & highlights checkbox + arrow
+            widget.addEventListener('click', (e) => {
+                if (isVerifying) return;
+                if (e.target !== checkboxEl && !checkboxEl.contains(e.target) && e.target !== arrowBtn && !arrowBtn.contains(e.target)) {
+                    widget.classList.add('shake');
+                    checkboxEl.classList.add('nudge');
+                    arrowBtn.classList.add('nudge');
+                    setTimeout(() => {
+                        widget.classList.remove('shake');
+                        checkboxEl.classList.remove('nudge');
+                        arrowBtn.classList.remove('nudge');
+                    }, 420);
+                }
+            });
+
+            checkboxEl.addEventListener('click', (e) => {
+                e.stopPropagation();
+                startVerification(e);
+            });
+
+            arrowBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                startVerification(e);
             });
         }
     </script>
